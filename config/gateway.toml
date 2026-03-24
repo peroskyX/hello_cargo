@@ -1,0 +1,39 @@
+[server]
+listen_addr = "127.0.0.1:3000"
+request_timeout_ms = 5000
+
+[jwt]
+enabled = true
+secret = "development-secret-change-me"
+issuer = "hello-gateway"
+audience = "gateway-clients"
+
+[rate_limit]
+enabled = true
+max_requests = 20
+window_seconds = 60
+
+[cache]
+enabled = true
+default_ttl_seconds = 15
+max_entries = 256
+
+[upstream_pools.api]
+backends = ["http://127.0.0.1:4001", "http://127.0.0.1:4002"]
+
+[[routes]]
+name = "public-api"
+path_prefix = "/api/public"
+upstream_pool = "api"
+auth_required = false
+cache_enabled = true
+rate_limit_enabled = true
+cache_ttl_seconds = 10
+
+[[routes]]
+name = "private-api"
+path_prefix = "/api/private"
+upstream_pool = "api"
+auth_required = true
+cache_enabled = false
+rate_limit_enabled = true
